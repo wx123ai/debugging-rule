@@ -1,14 +1,14 @@
-# How this entry was checked
+# Checks run for this entry
 
-## Compile
+## 1. It compiles
 
 ```bash
 python3 -m py_compile main.py
 ```
 
-Finishes silently, with no errors.
+Exits silently, no errors.
 
-## Run twice, compare bytes
+## 2. Two runs give identical bytes
 
 ```bash
 rm -rf /tmp/out-debugging-rule-1 /tmp/out-debugging-rule-2
@@ -17,18 +17,20 @@ PYTHONDONTWRITEBYTECODE=1 MAKEFUN_OUTPUT_DIR=/tmp/out-debugging-rule-2 python3 m
 cmp /tmp/out-debugging-rule-1/entry.txt /tmp/out-debugging-rule-2/entry.txt
 ```
 
-`cmp` stays quiet: the two outputs are byte-identical. `main.py`
-writes a fixed string only — no clock, no random numbers, no
-downloads — so the same source always yields the same text. After
-writing, `main.py` reads the file back and compares it with the
-entry, failing loudly if the bytes on disk differ.
+`cmp` prints nothing: the files match byte for byte. The program
+writes one fixed string and nothing else — no clock, no random
+numbers, no downloads — so the same source always yields the same
+text. It also reads the file back after writing and aborts if the
+bytes on disk differ from the entry.
 
-## Gate
+## 3. It passes the gate
 
 ```bash
 python3 -c "t=open('/tmp/out-debugging-rule-1/entry.txt',encoding='utf-8').read(); print(len(t), repr(t))"
 wc -c /tmp/out-debugging-rule-1/entry.txt
 ```
 
-The entry is one line, 180 characters (180 bytes), inside the
-required 1–200 character range, with no trailing newline.
+Result: a single line of 180 characters (180 bytes), one sentence,
+inside the required 1–200 character range, with no trailing newline.
+`main.py` also enforces the same gate before writing (length,
+single line, exactly one sentence, no leading or trailing space).
